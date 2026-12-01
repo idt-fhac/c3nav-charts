@@ -79,20 +79,18 @@ spec:
             {{- toYaml .Values.static.securityContext | nindent 12 }}
           image: {{ include "c3nav.images.static" . }}
           imagePullPolicy: {{ .Values.static.image.pullPolicy }}
+          {{- if .Values.static.extraEnv }}
           env:
-            - name: BITNAMI_DEBUG
-              value: {{ .Values.c3nav.debug | quote }}
-            - name: NGINX_HTTP_PORT_NUMBER
-              value: "8080"
-            {{- if .Values.static.extraEnv }}
             {{- .Values.static.extraEnv | toYaml | nindent 12 }}
-            {{- end }}
+          {{- end }}
           volumeMounts:
             - mountPath: /app
               name: staticfiles
-            - mountPath: /opt/bitnami/nginx/conf/nginx.conf
+            - mountPath: /etc/nginx/nginx.conf
               name: nginx-config
               subPath: nginx.conf
+            - mountPath: /tmp
+              name: tmp
             {{- if .Values.static.extraVolumeMounts }}
             {{- toYaml .Values.static.extraVolumeMounts | nindent 12 }}
             {{- end }}

@@ -613,8 +613,8 @@ static:
 
   image:
     registry: docker.io
-    repository: bitnamilegacy/nginx
-    tag: "1.25"
+    repository: nginx
+    tag: "1.30-alpine"
     pullPolicy: IfNotPresent
     pullSecrets: []
 
