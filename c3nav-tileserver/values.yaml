@@ -58,7 +58,7 @@ image:
   # The registry to pull c3nav containers from
   registry: ghcr.io
   # The repository of the core container
-  repository: c3nav/c3nav-tileserver
+  repository: idt-fhac/fhac-nav-tileserver
   # Overrides the image tag whose default is the chart appVersion.
   tag: ""
   pullPolicy: IfNotPresent

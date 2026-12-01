@@ -1,0 +1,65 @@
+name: release
+
+# Releases are cut from the fhac branch only: this workflow does not exist on
+# main, so a tag on a main commit publishes nothing.
+on:
+  push:
+    tags: ['c3nav-*', 'c3nav-tileserver-*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    # A tag <chart>-<version> publishes that chart, e.g. c3nav-0.2.5.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ github.ref_name }}
+      REGISTRY: oci://ghcr.io/${{ github.repository_owner }}/charts
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
+      - name: Resolve chart from tag
+        id: chart
+        run: |
+          # Longest chart directory first, so c3nav-tileserver-* is not read as c3nav.
+          chart=""
+          for dir in $(find . -mindepth 2 -maxdepth 2 -name Chart.yaml -printf '%h\n' | sed 's|^\./||' | awk '{ print length, $0 }' | sort -rn | cut -d' ' -f2); do
+            if [ "${TAG#"$dir"-}" != "$TAG" ]; then
+              chart="$dir"
+              break
+            fi
+          done
+          if [ -z "$chart" ]; then
+            echo "::error::tag $TAG names no chart directory"
+            exit 1
+          fi
+          version="${TAG#"$chart"-}"
+          declared="$(yq '.version' "$chart/Chart.yaml")"
+          if [ "$declared" != "$version" ]; then
+            echo "::error::tag $TAG does not match $chart/Chart.yaml version $declared"
+            exit 1
+          fi
+          echo "chart=$chart" >> "$GITHUB_OUTPUT"
+      - name: Build dependencies from Chart.lock
+        if: hashFiles(format('{0}/Chart.lock', steps.chart.outputs.chart)) != ''
+        run: helm dependency build "${{ steps.chart.outputs.chart }}"
+      - name: Lint and render
+        env:
+          CHART: ${{ steps.chart.outputs.chart }}
+        run: |
+          values=()
+          if [ -f "ci/$CHART-values.yaml" ]; then
+            values=(--values "ci/$CHART-values.yaml")
+          fi
+          helm lint "$CHART" "${values[@]}"
+          helm template test "$CHART" "${values[@]}" > /dev/null
+      - name: Package
+        run: helm package "${{ steps.chart.outputs.chart }}" --destination dist
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - name: Push
+        run: helm push dist/*.tgz "$REGISTRY"

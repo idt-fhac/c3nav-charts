@@ -229,13 +229,13 @@ image:
   # The registry to pull c3nav containers from
   registry: ghcr.io
   # The repository of the core container
-  coreRepository: c3nav/c3nav
+  coreRepository: idt-fhac/fhac-nav
   # Optional override for the tiles pods. By default the same repository as for the core is used.
   tilesRepository: ""
   # Optional override for the workers pods. By default the same repository as for the core is used.
   workersRepository: ""
   # The repository of the tileserver container
-  tileserverRepository: c3nav/c3nav-tileserver
+  tileserverRepository: idt-fhac/fhac-nav-tileserver
   # Overrides the image tag whose default is the chart appVersion.
   tag: ""
   pullPolicy: IfNotPresent
