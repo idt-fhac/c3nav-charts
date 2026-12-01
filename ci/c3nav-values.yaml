@@ -1,0 +1,23 @@
+# Lint the chart as it is deployed: external PostgreSQL and Redis, no bundled subcharts.
+postgresql:
+  enabled: false
+redis:
+  enabled: false
+memcached:
+  enabled: false
+existingDatabaseSecret: c3nav-db-ci
+existingSecret: c3nav-ci
+c3nav:
+  redis:
+    location: redis://redis:6379/0
+  database:
+    backend: postgresql
+    host: postgres
+    name: c3nav
+    user: c3nav
+static:
+  enabled: true
+ingress:
+  enabled: true
+domains:
+  - c3nav.example.org

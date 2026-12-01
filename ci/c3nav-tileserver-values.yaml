@@ -1,0 +1,8 @@
+# Required values without defaults, so that lint and template can render the chart.
+existingSecret: c3nav-tileserver-ci
+c3nav:
+  upstreamBaseURL: https://c3nav.example.org
+ingress:
+  enabled: true
+domains:
+  - tiles.example.org
