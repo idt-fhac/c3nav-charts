@@ -673,12 +673,12 @@ static:
     # NGINX Container Status Port scraped by Prometheus Exporter
     #  Defaults to specified http port
     port: ""
-    # Bitnami NGINX Prometheus Exporter image
-    # ref: https://hub.docker.com/r/bitnamilegacy/nginx-exporter/tags/
+    # NGINX Prometheus Exporter image
+    # ref: https://hub.docker.com/r/nginx/nginx-prometheus-exporter/tags
     image:
       registry: docker.io
-      repository: bitnamilegacy/nginx-exporter
-      tag: "0.11.0"
+      repository: nginx/nginx-prometheus-exporter
+      tag: "1.5.3"
       digest: ""
       pullPolicy: IfNotPresent
       pullSecrets: []
