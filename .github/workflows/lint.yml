@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  KUBECONFORM_VERSION: v0.8.0
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -18,10 +21,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: azure/setup-helm@v5
+      - name: Install kubeconform
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/yannh/kubeconform/releases/download/$KUBECONFORM_VERSION"
+          curl -fsSLO "$base/kubeconform-linux-amd64.tar.gz"
+          curl -fsSLO "$base/CHECKSUMS"
+          grep ' kubeconform-linux-amd64.tar.gz$' CHECKSUMS | sha256sum -c -
+          tar -xzf kubeconform-linux-amd64.tar.gz kubeconform
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Build dependencies from Chart.lock
         if: hashFiles(format('{0}/Chart.lock', matrix.chart)) != ''
         run: helm dependency build "${{ matrix.chart }}"
-      - name: Lint and render
+      - name: Lint, render and validate
         env:
           CHART: ${{ matrix.chart }}
         run: |
@@ -31,4 +43,5 @@ jobs:
             values=(--values "ci/$CHART-values.yaml")
           fi
           helm lint "$CHART" "${values[@]}"
-          helm template test "$CHART" "${values[@]}" > /dev/null
+          # -strict rejects fields Kubernetes would silently drop.
+          helm template test "$CHART" "${values[@]}" | kubeconform -strict -summary
